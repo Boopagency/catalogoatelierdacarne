@@ -24,6 +24,7 @@ export type Category = {
   subtitle: string | null;
   animal: Animal | null;
   cover_url: string | null;
+  photos: string[]; // fotos do catálogo em PDF, em ordem (a 2ª abre a continuação da lista)
   sort_order: number;
   active: boolean;
 };

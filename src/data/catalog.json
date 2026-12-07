@@ -19,7 +19,8 @@
   "categories": [
     {
       "slug": "bovinos-premium",
-      "name": "Bovinos Premium",
+      "photos": ["/pdf/bovinas-premium.webp"],
+      "name": "Carnes Bovinas Premium",
       "subtitle": "Cortes nobres para grelha, parrilla e ocasiões especiais",
       "animal": "bovino",
       "cover": "/categorias/bovinas-premium.webp",
@@ -40,7 +41,8 @@
     },
     {
       "slug": "bovinos",
-      "name": "Bovinos",
+      "photos": ["/pdf/bovinas-1.webp", "/pdf/bovinas-2.webp"],
+      "name": "Carnes Bovinas",
       "subtitle": "Cortes do dia a dia, moídos e preparados",
       "animal": "bovino",
       "cover": "/categorias/bovinas.webp",
@@ -72,7 +74,8 @@
     },
     {
       "slug": "suinos",
-      "name": "Suínos",
+      "photos": ["/pdf/suinas-1.webp", "/pdf/suinas-2.webp"],
+      "name": "Carnes Suínas",
       "subtitle": "Do lombo ao pernil, inclusive os recheados da casa",
       "animal": "suino",
       "cover": "/categorias/suinas.webp",
@@ -103,6 +106,7 @@
     },
     {
       "slug": "frango",
+      "photos": ["/pdf/frango-1.webp", "/pdf/frango-2.webp"],
       "name": "Frango",
       "subtitle": "Cortes frescos, temperados e desossados",
       "animal": "frango",
@@ -127,6 +131,7 @@
     },
     {
       "slug": "linguicas",
+      "photos": ["/pdf/linguicas.webp"],
       "name": "Linguiças",
       "subtitle": "Seleção Bizinelli, Belvedere e Perdigão",
       "animal": null,
@@ -148,6 +153,7 @@
     },
     {
       "slug": "hamburgueres",
+      "photos": ["/pdf/hamburgueres.webp"],
       "name": "Hambúrgueres",
       "subtitle": "Blends da casa, moldados no Atelier",
       "animal": "bovino",
@@ -162,6 +168,7 @@
     },
     {
       "slug": "espetinhos",
+      "photos": ["/pdf/espetinhos.webp"],
       "name": "Espetinhos",
       "subtitle": "Montados na casa, prontos para a brasa",
       "animal": null,

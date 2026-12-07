@@ -9,7 +9,7 @@ assert.strictEqual(money("R$ 1.234,50"), 1234.5);
 assert.strictEqual(money(""), null);
 assert.strictEqual(money("abc"), null);
 
-const base = { settings: {} as never, categories: [], kits: [], live: false };
+const base = { settings: {} as never, categories: [], kits: [] };
 const c = catalogFromRows(
   base,
   [["Categoria", "Produto", "Preço", "Promoção", "Unidade", "Disponível"],
@@ -28,3 +28,6 @@ for (const u of [pub, pub + "html", pub + "html?gid=0&single=true", pub + "?outp
 assert.throws(() => checkHeader(parseCsv("<!DOCTYPE html><html>"), "categoria"));
 assert.doesNotThrow(() => checkHeader([["Categoria", "Produto"]], "categoria"));
 console.log("ok");
+// categoria renomeada no site mas com o nome antigo na planilha continua com as fotos
+const renamed = { ...base, categories: [{ id: "b", slug: "bovinos", name: "Carnes Bovinas", photos: ["/x.webp"], products: [] }] } as never;
+assert.deepStrictEqual(catalogFromRows(renamed, [["Categoria"], ["Bovinos", "Picanha", "1", "", "kg", "Sim"]], []).categories[0].photos, ["/x.webp"]);

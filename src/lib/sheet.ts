@@ -52,8 +52,8 @@ export function catalogFromRows(base: Catalog, produtos: string[][], kits: strin
     if (!cat?.trim() || !name?.trim() || price === null || no(disp)) continue;
     const key = slug(cat);
     if (!cats.has(key)) {
-      const b = base.categories.find((c) => slug(c.name) === key);
-      cats.set(key, { ...(b ?? { id: key, slug: key, subtitle: null, animal: null, cover_url: null, active: true }), name: cat.trim(), sort_order: cats.size, products: [] });
+      const b = base.categories.find((c) => slug(c.name) === key || c.slug === key); // aceita o nome antigo da categoria
+      cats.set(key, { ...(b ?? { id: key, slug: key, subtitle: null, animal: null, cover_url: null, photos: [], active: true }), name: cat.trim(), sort_order: cats.size, products: [] });
     }
     const c = cats.get(key)!;
     const b = baseProducts.get(slug(name));
