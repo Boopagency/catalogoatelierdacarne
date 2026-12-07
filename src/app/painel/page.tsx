@@ -6,6 +6,7 @@ import { isLogged } from "./auth";
 import { PainelForm, type KitRow, type Row } from "./form";
 
 export const metadata: Metadata = { title: "Painel", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic"; // senha e planilha lidas a cada visita
 
 const fmt = (v: string | undefined) => money(v)?.toFixed(2).replace(".", ",") ?? "";
 
