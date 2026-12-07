@@ -1,9 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { QtyStepper } from "@/components/ui/qty-stepper";
-import { useCart } from "@/lib/cart";
-import { effectivePrice, QTY_DEFAULT } from "@/lib/format";
+import { effectivePrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { Price } from "./price";
 import { ProductVisual } from "./product-visual";
@@ -11,45 +8,14 @@ import { ProductVisual } from "./product-visual";
 type Props = { product: Product; cover?: string | null; onOpen: (p: Product) => void };
 
 export function ProductCard({ product, cover, onOpen }: Props) {
-  const key = `product:${product.id}`;
-  const line = useCart((s) => s.lines.find((l) => l.key === key));
-  const add = useCart((s) => s.add);
-  const setQty = useCart((s) => s.setQty);
   const price = effectivePrice(product);
   const promo = price < product.price;
   const soldOut = !product.available;
 
-  const quickAdd = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    add({
-      type: "product",
-      id: product.id,
-      name: product.name,
-      unit: product.unit,
-      price,
-      qty: QTY_DEFAULT[product.unit],
-      image: product.image_url,
-      animal: product.animal,
-      regions: product.cut_regions,
-    });
-  };
-
-  const action = soldOut ? null : line ? (
-    <QtyStepper qty={line.qty} unit={line.unit} onChange={(q) => setQty(key, q)} size="sm" tone="red" />
-  ) : (
-    <button
-      onClick={quickAdd}
-      aria-label={`Adicionar ${product.name}`}
-      className="focus-ring grid size-11 shrink-0 place-items-center border border-line-strong text-ink transition hover:border-red hover:bg-red active:bg-red md:size-9"
-    >
-      <Plus className="size-4" strokeWidth={1.5} />
-    </button>
-  );
-
   return (
     <article
       onClick={() => onOpen(product)}
-      className={`group relative cursor-pointer bg-bg transition-colors hover:bg-surface ${line ? "md:shadow-[inset_0_0_0_1px_var(--color-red)]" : ""}`}
+      className={"group relative cursor-pointer bg-bg transition-colors hover:bg-surface"}
     >
       {/* Celular: linha de tabela de preços */}
       <div className="flex gap-4 py-4 md:hidden">
@@ -68,7 +34,6 @@ export function ProductCard({ product, cover, onOpen }: Props) {
           )}
           <div className="mt-auto flex items-end justify-between gap-2 pt-2">
             <Price value={price} unit={product.unit} was={promo ? product.price : null} muted={soldOut} />
-            {action}
           </div>
         </div>
       </div>
@@ -91,7 +56,6 @@ export function ProductCard({ product, cover, onOpen }: Props) {
           {product.prep_tags.length > 0 && <p className="mt-1.5 text-[13px] italic text-muted">{product.prep_tags.slice(0, 3).join(", ")}</p>}
           <div className="mt-auto flex items-end justify-between gap-3 pt-5">
             <Price value={price} unit={product.unit} was={promo ? product.price : null} muted={soldOut} size="lg" />
-            {action}
           </div>
         </div>
       </div>

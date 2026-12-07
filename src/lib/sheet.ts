@@ -37,7 +37,7 @@ export function money(v: string | undefined): number | null {
 }
 
 const yes = (v: string | undefined) => /^s/i.test((v ?? "").trim());
-const no = (v: string | undefined) => /^n/i.test((v ?? "").trim());
+export const no = (v: string | undefined) => /^n/i.test((v ?? "").trim());
 const slug = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
