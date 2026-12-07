@@ -2,17 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Search, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { toast } from "sonner";
 import { InstagramIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { LogoMark, Wordmark } from "@/components/ui/logo";
-import { cartTotal, useCart } from "@/lib/cart";
-import { brl, effectivePrice } from "@/lib/format";
 import { hoursSummary, openStatus } from "@/lib/hours";
 import { buildIndex, search, SEARCH_SUGGESTIONS } from "@/lib/search";
 import type { Catalog, CategoryWithProducts, Product } from "@/lib/types";
 import { waLink } from "@/lib/whatsapp";
-import { CartDrawer } from "./cart-drawer";
 import { KitCard } from "./kit-card";
 import { ProductCard } from "./product-card";
 import { ProductSheet } from "./product-sheet";
@@ -40,20 +35,6 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
     return () => clearInterval(t);
   }, [settings.hours]);
 
-  // mantém o carrinho fiel aos preços do dia
-  const sync = useCart((s) => s.sync);
-  useEffect(() => {
-    const fresh = new Map<string, { price: number; available: boolean; name: string }>();
-    categories.forEach((c) => c.products.forEach((p) => fresh.set(`product:${p.id}`, { price: effectivePrice(p), available: p.available, name: p.name })));
-    kits.forEach((k) => fresh.set(`kit:${k.id}`, { price: k.price, available: k.available, name: k.name }));
-    const run = () => {
-      const removed = sync(fresh);
-      if (removed.length) toast.warning(`Saiu do seu pedido porque esgotou: ${removed.join(", ")}.`);
-    };
-    if (useCart.persist.hasHydrated()) run();
-    else return useCart.persist.onFinishHydration(run);
-  }, [categories, kits, sync]);
-
   useEffect(() => {
     if (searching) return;
     const els = document.querySelectorAll<HTMLElement>("[data-section]");
@@ -70,8 +51,6 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
 
   const close = useCallback(() => setSelected(null), []);
   const searchRef = useRef<SearchOverlayHandle>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const typing = useTyping();
   const goTo = useCallback((id: string) => {
     setQuery("");
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -114,11 +93,8 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
         onOpenProduct={setSelected}
         onGoTo={goTo}
         whatsapp={settings.whatsapp}
-        onOpenChange={setSearchOpen}
       />
-      <MobileCartBar hidden={typing} raised={searchOpen} />
       <ProductSheet product={selected} category={selected ? catById.get(selected.category_id) ?? null : null} onClose={close} />
-      <CartDrawer settings={settings} />
     </>
   );
 }
@@ -134,8 +110,6 @@ function StatusText({ status, className = "" }: { status: Status; className?: st
 }
 
 function Header({ settings, status }: { settings: Catalog["settings"]; status: Status }) {
-  const count = useCart((s) => s.lines.length);
-  const setOpen = useCart((s) => s.setOpen);
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg">
       <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-3 px-4 md:px-8">
@@ -150,18 +124,10 @@ function Header({ settings, status }: { settings: Catalog["settings"]; status: S
             href={waLink(settings.whatsapp, "Olá! Vim pelo catálogo do Atelier da Carne.")}
             target="_blank"
             rel="noopener"
-            className="sign focus-ring hidden h-full items-center gap-2 border-l border-line px-5 text-[15px] font-bold text-ink-2 transition hover:text-ink sm:inline-flex"
+            className="sign focus-ring -mr-4 inline-flex h-full items-center gap-2 border-l border-line px-4 text-[15px] font-bold text-ink-2 transition hover:text-ink md:-mr-8 md:px-8"
           >
             <WhatsAppIcon className="size-4" /> WhatsApp
           </a>
-          <button
-            onClick={() => setOpen(true)}
-            className="sign focus-ring -mr-4 inline-flex h-full items-center gap-3 border-l border-line pl-5 pr-4 text-[15px] font-bold text-ink transition hover:bg-surface md:-mr-8 md:pr-8"
-            aria-label={`Abrir pedido (${count} itens)`}
-          >
-            Pedido
-            <span className={`tabular grid h-7 min-w-7 place-items-center px-1.5 text-[14px] ${count ? "bg-red text-white" : "border border-line-strong text-muted"}`}>{count}</span>
-          </button>
         </div>
       </div>
     </header>
@@ -207,7 +173,7 @@ function Hero({ settings, status }: { settings: Catalog["settings"]; status: Sta
             </h1>
             <h1 className="sr-only md:hidden">Atelier da Carne: cortes especiais</h1>
             <p className="max-w-[34ch] text-[16px] leading-relaxed text-ink-2 md:mt-8 md:text-[19px]">
-              Escolha o corte, veja de onde ele sai e mande o pedido pronto no nosso WhatsApp. Preço atualizado todo dia.
+              Escolha o corte, veja de onde ele sai e peça pelo nosso WhatsApp. Preço atualizado todo dia.
             </p>
             <div className="mt-5 grid grid-cols-2 gap-2 md:mt-8 md:flex md:flex-wrap md:gap-3">
               <a href="#kits" className="sign focus-ring inline-flex h-12 items-center justify-center gap-2 bg-red px-4 text-[17px] font-bold text-white transition hover:bg-red-bright md:px-6">
@@ -453,52 +419,6 @@ function SearchResults({
         </div>
       )}
     </section>
-  );
-}
-
-/** true enquanto um campo de texto está em foco (teclado aberto no celular) */
-function useTyping() {
-  const [typing, setTyping] = useState(false);
-  useEffect(() => {
-    const isField = (el: Element | null) =>
-      !!el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["checkbox", "radio", "button", "submit"].includes((el as HTMLInputElement).type)));
-    const on = (e: FocusEvent) => isField(e.target as Element) && setTyping(true);
-    const off = () => setTimeout(() => setTyping(isField(document.activeElement)), 60);
-    document.addEventListener("focusin", on);
-    document.addEventListener("focusout", off);
-    return () => {
-      document.removeEventListener("focusin", on);
-      document.removeEventListener("focusout", off);
-    };
-  }, []);
-  return typing;
-}
-
-function MobileCartBar({ hidden, raised }: { hidden: boolean; raised: boolean }) {
-  const lines = useCart((s) => s.lines);
-  const open = useCart((s) => s.open);
-  const setOpen = useCart((s) => s.setOpen);
-  const total = cartTotal(lines);
-  return (
-    <AnimatePresence>
-      {lines.length > 0 && !open && !hidden && (
-        <motion.div
-          initial={{ y: 100 }}
-          animate={{ y: 0 }}
-          exit={{ y: 100 }}
-          transition={{ type: "tween", ease: [0.22, 1, 0.36, 1], duration: 0.35 }}
-          className={`fixed inset-x-0 bottom-0 border-t border-line-strong bg-bg pb-[env(safe-area-inset-bottom)] md:hidden ${raised ? "z-[46]" : "z-40"}`}
-        >
-          <button onClick={() => setOpen(true)} className="flex h-16 w-full items-stretch text-white">
-            <span className="sign flex flex-1 items-center gap-3 px-4 text-[18px] font-bold">
-              <span className="tabular grid size-8 place-items-center border border-line-strong text-[15px]">{lines.length}</span>
-              Ver pedido
-            </span>
-            <span className="sign tabular flex items-center bg-red px-5 text-[20px] font-extrabold">{brl(total)}</span>
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
   );
 }
 

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Inika, La_Belle_Aurore } from "next/font/google";
-import { Toaster } from "sonner";
 import "./globals.css";
 
 // Big Shoulders: nasceu da sinalização de Chicago, a "Hog Butcher for the World".
@@ -36,14 +35,14 @@ export const metadata: Metadata = {
     template: "%s · Atelier da Carne",
   },
   description:
-    "Catálogo do Atelier da Carne: cortes especiais, bovinos, suínos, frango, linguiças, hambúrgueres e kits. Monte seu pedido e envie pelo WhatsApp.",
+    "Catálogo do Atelier da Carne: cortes especiais, bovinos, suínos, frango, linguiças, hambúrgueres e kits, com preço do dia.",
   icons: {
     icon: [{ url: "/brand/icon-192.png", sizes: "192x192" }],
     apple: "/brand/apple-icon.png",
   },
   openGraph: {
     title: "Atelier da Carne · Catálogo de produtos",
-    description: "Cortes especiais com preço do dia. Monte seu pedido e envie pelo WhatsApp.",
+    description: "Cortes especiais com preço do dia. Peça pelo WhatsApp.",
     images: ["/brand/og.jpg"],
     locale: "pt_BR",
     type: "website",
@@ -62,19 +61,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`${shoulders.variable} ${inika.variable} ${script.variable}`}>
       <body className="grain min-h-dvh">
         <div className="relative z-[1]">{children}</div>
-        <Toaster
-          theme="dark"
-          position="top-center"
-          toastOptions={{
-            style: {
-              background: "#181615",
-              border: "1px solid rgb(217 217 217 / 0.3)",
-              borderRadius: 0,
-              color: "#ffffff",
-              fontFamily: "var(--font-inika)",
-            },
-          }}
-        />
       </body>
     </html>
   );

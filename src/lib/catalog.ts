@@ -1,8 +1,10 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import raw from "@/data/catalog.json";
 import type { Animal } from "./anatomy";
 import { slugify } from "./format";
-import { getSheetCatalog } from "./sheet";
+import { apiReady, readTabs } from "./google";
+import { catalogFromRows, getSheetCatalog } from "./sheet";
 import type { Catalog, CategoryWithProducts, Kit, Product, Settings } from "./types";
 
 type RawProduct = {
@@ -72,8 +74,14 @@ function applyWednesday(c: Catalog): Catalog {
   };
 }
 
-/** Preços vêm da planilha (SHEET_URL); sem ela, do catalog.json. */
+/** Painel salva → revalidateTag("sheet") e o site já mostra. Fora isso, relê a cada 60 s. */
+export const SHEET_TAG = "sheet";
+const readTabsCached = unstable_cache(readTabs, ["sheet-tabs"], { revalidate: 60, tags: [SHEET_TAG] });
+
+/** Preços da planilha: pela API (painel) ou pelo link publicado (SHEET_URL); sem nenhum, do catalog.json. */
 export async function getCatalog(): Promise<Catalog> {
+  const base = rawCatalog();
   const sheet = process.env.SHEET_URL;
-  return applyWednesday(sheet ? await getSheetCatalog(sheet, rawCatalog()) : rawCatalog());
+  const c = apiReady() ? catalogFromRows(base, ...(await readTabsCached())) : sheet ? await getSheetCatalog(sheet, base) : base;
+  return applyWednesday(c);
 }

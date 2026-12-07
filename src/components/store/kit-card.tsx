@@ -1,17 +1,9 @@
 "use client";
 
-import { toast } from "sonner";
-import { QtyStepper } from "@/components/ui/qty-stepper";
-import { useCart } from "@/lib/cart";
 import type { Kit } from "@/lib/types";
 import { Price } from "./price";
 
 export function KitCard({ kit, index }: { kit: Kit; index: number }) {
-  const key = `kit:${kit.id}`;
-  const line = useCart((s) => s.lines.find((l) => l.key === key));
-  const add = useCart((s) => s.add);
-  const setQty = useCart((s) => s.setQty);
-
   return (
     <article className="flex w-[84vw] max-w-[380px] shrink-0 snap-start flex-col bg-bg md:w-auto md:max-w-none">
       <div className="frame relative aspect-[5/4] overflow-hidden bg-surface">
@@ -37,21 +29,7 @@ export function KitCard({ kit, index }: { kit: Kit; index: number }) {
       {kit.note && <p className="border-x border-t border-line px-6 py-2.5 text-[13px] italic text-tan">{kit.note}</p>}
       <div className="flex items-end justify-between gap-3 border border-line px-6 py-5">
         <Price value={kit.price} was={kit.old_price} size="lg" />
-        {!kit.available ? (
-          <span className="sign text-sm font-bold text-muted">Indisponível</span>
-        ) : line ? (
-          <QtyStepper qty={line.qty} unit="kit" onChange={(q) => setQty(key, q)} tone="red" />
-        ) : (
-          <button
-            onClick={() => {
-              add({ type: "kit", id: kit.id, name: kit.name, unit: "kit", price: kit.price, qty: 1, image: kit.image_url });
-              toast(`${kit.name} no pedido`);
-            }}
-            className="sign focus-ring h-11 border border-ink px-5 text-[16px] font-bold text-ink transition hover:border-red hover:bg-red"
-          >
-            Adicionar
-          </button>
-        )}
+        {!kit.available && <span className="sign text-sm font-bold text-muted">Indisponível</span>}
       </div>
     </article>
   );

@@ -17,7 +17,6 @@ type Props = {
   onOpenProduct: (p: Product) => void;
   onGoTo: (id: string) => void;
   whatsapp: string;
-  onOpenChange?: (open: boolean) => void;
 };
 
 /**
@@ -25,7 +24,7 @@ type Props = {
  * campo possa receber foco dentro do toque: é isso que faz o iPhone abrir o teclado.
  */
 export const SearchOverlay = forwardRef<SearchOverlayHandle, Props>(function SearchOverlay(
-  { index, categories, catById, onOpenProduct, onGoTo, whatsapp, onOpenChange },
+  { index, categories, catById, onOpenProduct, onGoTo, whatsapp },
   ref
 ) {
   const [open, setOpen] = useState(false);
@@ -46,7 +45,6 @@ export const SearchOverlay = forwardRef<SearchOverlayHandle, Props>(function Sea
   }));
 
   useEffect(() => {
-    onOpenChange?.(open);
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -56,7 +54,7 @@ export const SearchOverlay = forwardRef<SearchOverlayHandle, Props>(function Sea
       document.body.style.overflow = prev;
       window.removeEventListener("popstate", onPop);
     };
-  }, [open, onOpenChange]);
+  }, [open]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
