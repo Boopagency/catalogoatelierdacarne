@@ -1,160 +1,102 @@
-"use client";
-import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
 import { brl } from "@/lib/format";
+import type { Settings } from "@/lib/types";
 import { waLink } from "@/lib/whatsapp";
-import { Wordmark } from "@/components/ui/logo";
-import { WhatsAppIcon } from "@/components/ui/icons";
+import { InstagramIcon, WhatsAppIcon } from "@/components/ui/icons";
 
-type Item = {
+export type Item = {
   id: string;
   name: string;
   price: number;
   was?: number | null;
   unit: string;
-  quarta?: boolean;
   details?: string[];
   badge?: string | null;
 };
-type Section = { name: string; cover: string | null; items: Item[] };
+export type Page = { id: string; title: string; subtitle: string | null; photo: string | null; items: Item[] };
 
-const step = (u: string) => (u === "kg" ? 0.5 : 1);
-const qtyText = (q: number, u: string) =>
-  u === "kg" ? `${q.toLocaleString("pt-BR")} kg` : `${q} ${u === "kit" ? "kit" : "un"}`;
-const unitText = (u: string) => (u === "kg" ? "/kg" : u === "un" ? "/un" : "");
+const RED = "#800707"; // vermelho das faixas e ícones do PDF
+const montserrat = "font-[family-name:var(--font-montserrat)]";
 
-export function SimpleCatalog(props: { storeName: string; whatsapp: string; kits: Item[]; sections: Section[] }) {
-  const [qty, setQty] = useState<Record<string, number>>({});
-  const all = [...props.kits, ...props.sections.flatMap((s) => s.items)];
-  const chosen = all.filter((i) => qty[i.id] > 0);
-  const total = chosen.reduce((t, i) => t + i.price * qty[i.id], 0);
-  const quarta = props.kits.filter((i) => i.quarta);
+const priceText = (n: number, u: string) => `${brl(n)}${u === "kg" ? " / kg" : u === "un" ? " / un" : ""}`;
+const DOTS = ".".repeat(160);
 
-  const change = (i: Item, dir: 1 | -1) =>
-    setQty((q) => ({ ...q, [i.id]: Math.max(0, (q[i.id] ?? 0) + dir * step(i.unit)) }));
-
-  const message = [
-    `Olá! Quero fazer um pedido no ${props.storeName}:`,
-    "",
-    ...chosen.map((i) => `• ${qtyText(qty[i.id], i.unit)} de ${i.name}`),
-    "",
-    `Total aproximado: ${brl(total)}`,
-  ].join("\n");
-
-  const Price = ({ i }: { i: Item }) => (
-    <p className="tabular mt-1 text-[18px] text-ink-2">
-      {i.was ? <span className="mr-2 text-[15px] text-muted line-through">{brl(i.was)}</span> : null}
-      <span className={i.was ? "font-bold text-ink" : ""}>{brl(i.price)}</span>
-      <span className="text-muted">{unitText(i.unit)}</span>
-    </p>
-  );
-
-  const Buttons = ({ i }: { i: Item }) => {
-    const q = qty[i.id] ?? 0;
-    return (
-      <div className="flex shrink-0 items-center gap-3">
-        {q > 0 && (
-          <>
-            <button aria-label={`Tirar ${i.name}`} onClick={() => change(i, -1)} className="focus-ring grid size-12 place-items-center border border-line-strong text-ink">
-              <Minus className="size-5" />
-            </button>
-            <span className="sign tabular min-w-14 text-center text-[18px] font-bold">{qtyText(q, i.unit)}</span>
-          </>
-        )}
-        <button aria-label={`Adicionar ${i.name}`} onClick={() => change(i, 1)} className="focus-ring grid size-12 place-items-center bg-red text-white transition active:bg-red-bright">
-          <Plus className="size-6" />
-        </button>
-      </div>
-    );
-  };
-
+export function SimpleCatalog({ settings, pages }: { settings: Settings; pages: Page[] }) {
   return (
-    <>
-      <header className="sticky top-0 z-40 border-b border-line bg-bg">
-        <div className="mx-auto flex h-14 max-w-3xl items-center px-4">
-          <Wordmark />
-        </div>
-      </header>
-
-      <main className="relative z-10 mx-auto max-w-3xl px-4 pb-40">
-        <p className="sign pt-8 text-[14px] font-semibold text-tan">Catálogo de produtos · Preço do dia</p>
-        <p className="mt-2 text-[18px] leading-relaxed text-ink-2">
-          Toque em <b className="text-ink">+</b> nos cortes que quiser. No fim, envie o pedido pelo WhatsApp.
-        </p>
-
-        {quarta.length > 0 && (
-          <p className="sign mt-6 bg-red px-4 py-3 text-[19px] font-bold text-white">
-            Hoje é quarta: {quarta.map((k) => k.name).join(", ")} em promoção
-          </p>
-        )}
-
-        {props.kits.length > 0 && (
-          <section className="mt-10">
-            <h2 className="sign border-b border-line-strong pb-2 text-[34px] font-black leading-none">Kits em promoção</h2>
-            <ul>
-              {props.kits.map((k) => (
-                <li key={k.id} className={`border-b border-line py-4 ${qty[k.id] ? "-mx-4 bg-surface px-4" : ""}`}>
-                  <div className="flex items-center gap-3">
-                    <div className="min-w-0 flex-1">
-                      {k.badge && <span className="sign mb-1 inline-block bg-red px-1.5 py-0.5 text-[12px] font-bold text-white">{k.badge}</span>}
-                      <h3 className="sign text-[21px] font-bold leading-tight text-ink">{k.name}</h3>
-                      <Price i={k} />
-                    </div>
-                    <Buttons i={k} />
-                  </div>
-                  {k.details && k.details.length > 0 && (
-                    <p className="mt-2 text-[15px] leading-relaxed text-muted">{k.details.join(" · ")}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {props.sections.map((s) => (
-          <section key={s.name} className="mt-10">
-            {s.cover ? (
-              <div className="relative h-28 overflow-hidden border border-line">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.cover} alt="" className="absolute inset-0 size-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/85 to-black/20" />
-                <h2 className="sign absolute bottom-3 left-4 text-[34px] font-black leading-none text-white">{s.name}</h2>
-              </div>
-            ) : (
-              <h2 className="sign border-b border-line-strong pb-2 text-[34px] font-black leading-none">{s.name}</h2>
+    <div className="min-h-dvh bg-black font-[family-name:var(--font-poppins)] text-white">
+      <main className="mx-auto max-w-[620px]">
+        {/* Capa */}
+        <section className="flex min-h-[100svh] flex-col items-center justify-between px-6 pb-[3svh] pt-[9svh] text-center">
+          <h1 className={`${montserrat} leading-[1.05]`}>
+            <span className="block text-[clamp(28px,8.4vw,46px)]">Catálogo de</span>
+            <span className="block text-[clamp(40px,12vw,64px)] font-bold">PRODUTOS</span>
+          </h1>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-mark.png" alt="Atelier da Carne" className="w-[50%] max-w-[300px]" />
+          <p className="text-[clamp(18px,4.8vw,26px)] tracking-wide">ATELIER DA CARNE</p>
+          <nav className="flex items-center gap-10" style={{ color: RED }}>
+            {settings.instagram && (
+              <a href={`https://instagram.com/${settings.instagram}`} target="_blank" rel="noopener" aria-label="Instagram">
+                <InstagramIcon className="size-[60px]" />
+              </a>
             )}
-            <ul>
-              {s.items.map((i) => (
-                <li key={i.id} className={`flex items-center gap-3 border-b border-line py-4 ${qty[i.id] ? "-mx-4 bg-surface px-4" : ""}`}>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="sign text-[21px] font-bold leading-tight text-ink">{i.name}</h3>
-                    <Price i={i} />
-                  </div>
-                  <Buttons i={i} />
+            {settings.maps_url && (
+              <a href={settings.maps_url} target="_blank" rel="noopener" aria-label="Como chegar">
+                <svg viewBox="0 0 24 24" className="size-[60px]" aria-hidden>
+                  <path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.6 7.5 12.5 7.5 12.5s7.5-6.9 7.5-12.5A7.5 7.5 0 0 0 12 2Zm0 10.3a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6Z" />
+                </svg>
+              </a>
+            )}
+            <a href={waLink(settings.whatsapp)} target="_blank" rel="noopener" aria-label="WhatsApp">
+              <WhatsAppIcon className="size-[60px]" />
+            </a>
+          </nav>
+          <a href={`#${pages[0]?.id ?? ""}`} aria-label="Ver produtos" className="animate-bounce" style={{ color: RED }}>
+            <svg viewBox="0 0 64 96" className="h-16 w-11" aria-hidden>
+              <path fill="currentColor" d="M26 0h12v62h22L32 96 4 62h22z" />
+            </svg>
+          </a>
+        </section>
+
+        {pages.map((p) => (
+          <section key={p.id} id={p.id} className="scroll-mt-0">
+            {p.photo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.photo} alt="" loading="lazy" className="aspect-[1241/533] w-full object-cover object-[center_35%]" />
+            )}
+            <header className="px-4 py-[14px] text-center" style={{ background: RED }}>
+              <h2 className="text-[clamp(22px,6.2vw,34px)] leading-tight">{p.title}</h2>
+              {p.subtitle && <p className="text-[clamp(12px,3.2vw,15px)]">({p.subtitle})</p>}
+            </header>
+
+            <ul className="px-[7%] pb-6 pt-7">
+              {p.items.map((i) => (
+                <li key={i.id} className="py-[7px]">
+                  {i.badge && <p className="text-[13px] leading-tight" style={{ color: "#e05a5a" }}>{i.badge}</p>}
+                  <p className="flex items-end text-[clamp(16px,4.4vw,22px)] leading-snug">
+                    <span className="min-w-0">{i.name}</span>
+                    <span className="min-w-[10px] flex-1 overflow-hidden whitespace-nowrap" aria-hidden>{DOTS}</span>
+                    <span className="whitespace-nowrap">
+                      {i.was ? <s className="mr-1.5 text-[0.8em] text-white/50">{brl(i.was)}</s> : null}
+                      {priceText(i.price, i.unit)}
+                    </span>
+                  </p>
+                  {i.details && i.details.length > 0 && <p className="mt-1 text-[13px] leading-relaxed text-white/55">{i.details.join(" · ")}</p>}
                 </li>
               ))}
             </ul>
+            <div className="flex justify-end px-[7%] pb-8">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/logo-mark.png" alt="" loading="lazy" className="w-[52px] opacity-80" />
+            </div>
           </section>
         ))}
 
-        <p className="mt-10 text-center">
-          <a href="/completo" className="text-[16px] text-muted underline underline-offset-4">Ver catálogo com fotos e detalhes</a>
+        <p className="px-6 pb-6 text-center">
+          <a href="/completo" className="text-[14px] text-white/50 underline underline-offset-4">
+            Ver catálogo com fotos e mapa dos cortes
+          </a>
         </p>
       </main>
-
-      {chosen.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg p-4">
-          <a
-            href={waLink(props.whatsapp, message)}
-            target="_blank"
-            rel="noopener"
-            className="sign mx-auto flex max-w-3xl items-center justify-center gap-3 bg-red py-4 text-[19px] font-bold text-white transition hover:bg-red-bright"
-          >
-            <WhatsAppIcon className="size-5" />
-            Enviar pedido · {chosen.length} {chosen.length === 1 ? "item" : "itens"} · {brl(total)}
-          </a>
-        </div>
-      )}
-    </>
+    </div>
   );
 }

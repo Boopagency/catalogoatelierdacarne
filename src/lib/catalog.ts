@@ -18,6 +18,7 @@ function rawCatalog(): Catalog {
     subtitle: c.subtitle,
     animal: (c.animal as Animal | null) ?? null,
     cover_url: c.cover,
+    photos: c.photos,
     sort_order: ci,
     active: true,
     products: (c.products as RawProduct[]).map(
