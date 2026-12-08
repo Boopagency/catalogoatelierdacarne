@@ -28,7 +28,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
           <label htmlFor="senha" className="block text-[18px]">Senha do painel</label>
           <input id="senha" name="senha" type="password" required autoFocus autoComplete="current-password" className="mt-2 h-14 w-full border border-line-strong bg-surface px-4 text-[18px] focus:border-tan focus:outline-none" />
           {erro && <p className="mt-2 text-[16px] text-red-bright">Senha errada. Tente de novo.</p>}
-          <button className="mt-4 h-14 w-full bg-[#800707] text-[18px] font-bold text-white">Entrar</button>
+          <button className="mt-4 h-14 w-full bg-red text-[18px] font-semibold text-white">Entrar</button>
         </form>
       </Shell>
     );
@@ -67,7 +67,7 @@ function Shell({ children, logged }: { children: React.ReactNode; logged?: boole
       <header className="flex items-center gap-3 border-b border-line py-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-mark.png" alt="" className="w-10" />
-        <h1 className="sign flex-1 text-[26px] font-bold leading-none">Painel de preços</h1>
+        <h1 className="font-display flex-1 text-[22px] font-bold uppercase leading-none">Painel de preços</h1>
         <a href="/" target="_blank" className="text-[15px] text-ink-2 underline underline-offset-4">Ver site</a>
         {logged && (
           <form action={sair}>

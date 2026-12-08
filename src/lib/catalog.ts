@@ -1,65 +1,30 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import raw from "@/data/catalog.json";
-import type { Animal } from "./anatomy";
-import { slugify } from "./format";
 import { apiReady, readTabs } from "./google";
-import { catalogFromRows, getSheetCatalog } from "./sheet";
-import type { Catalog, CategoryWithProducts, Kit, Product, Settings } from "./types";
+import { catalogFromRows, getSheetCatalog, slug } from "./sheet";
+import type { Catalog, Unit } from "./types";
 
-type RawProduct = {
-  n: string; p: number; u?: "kg" | "un"; r?: string[]; a?: Animal; d?: string; t?: string[]; b?: string; f?: boolean;
-};
-
-/** Catálogo base do catalog.json: textos, capas, mapa de cortes e preços de reserva. */
+/** Catálogo de reserva do catalog.json: fotos de cada categoria, contatos e preços para quando não há planilha. */
 function rawCatalog(): Catalog {
-  const categories: CategoryWithProducts[] = raw.categories.map((c, ci) => ({
-    id: c.slug,
-    slug: c.slug,
-    name: c.name,
-    subtitle: c.subtitle,
-    animal: (c.animal as Animal | null) ?? null,
-    cover_url: c.cover,
-    photos: c.photos,
-    sort_order: ci,
-    active: true,
-    products: (c.products as RawProduct[]).map(
-      (p, pi): Product => ({
-        id: slugify(p.n),
-        category_id: c.slug,
-        slug: slugify(p.n),
-        name: p.n,
-        description: p.d ?? null,
-        unit: p.u ?? "kg",
-        price: p.p,
-        promo_price: null,
-        image_url: null,
-        animal: p.a ?? (c.animal as Animal | null) ?? null,
-        cut_regions: p.r ?? [],
-        prep_tags: p.t ?? [],
-        badge: p.b ?? null,
-        available: true,
-        featured: Boolean(p.f),
-        sort_order: pi,
-      })
-    ),
-  }));
-  const kits: Kit[] = raw.kits.map((k, ki) => ({
-    id: slugify(k.name),
-    slug: slugify(k.name),
-    name: k.name,
-    tagline: k.tagline,
-    items: k.items,
-    price: k.price,
-    old_price: (k as { old_price?: number }).old_price ?? null,
-    promo_quarta: Boolean((k as { promo_quarta?: boolean }).promo_quarta),
-    image_url: k.image,
-    badge: k.badge,
-    note: (k as { note?: string }).note ?? null,
-    available: true,
-    sort_order: ki,
-  }));
-  return { settings: raw.settings as Settings, categories, kits };
+  return {
+    settings: raw.settings,
+    categories: raw.categories.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      photos: c.photos,
+      products: (c.products as { n: string; p: number; u?: Unit }[]).map((p) => ({ id: slug(p.n), name: p.n, unit: p.u ?? "kg", price: p.p, promo_price: null })),
+    })),
+    kits: (raw.kits as { name: string; items: string[]; price: number; old_price?: number; promo_quarta?: boolean; badge?: string }[]).map((k) => ({
+      id: slug(k.name),
+      name: k.name,
+      items: k.items,
+      price: k.price,
+      old_price: k.old_price ?? null,
+      promo_quarta: Boolean(k.promo_quarta),
+      badge: k.badge ?? null,
+    })),
+  };
 }
 
 /** Kit com promoção "só às quartas": nos outros dias volta ao preço "de" (horário de Brasília). */
