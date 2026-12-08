@@ -3,8 +3,7 @@
 Catálogo online do Atelier da Carne (Portão, Curitiba), no visual do catálogo em PDF. Só mostra os preços: o
 pedido é pelo WhatsApp da loja. A loja muda preços no painel `/painel`, que grava numa planilha do Google.
 
-- **Catálogo (principal):** `/`
-- **Catálogo completo** (fotos, mapa de cortes, busca): `/completo`
+- **Catálogo:** `/`
 - **Painel de preços** (com senha): `/painel`
 
 Stack: Next.js 15 (App Router) · Tailwind CSS 4 · Vercel. Sem banco de dados.
@@ -50,10 +49,9 @@ Sem planilha nenhuma, os preços vêm de `src/data/catalog.json`.
 | --- | --- |
 | Leitura da planilha | `src/lib/sheet.ts` (teste: `npm test`) e `src/lib/google.ts` (API) |
 | Painel | `src/app/painel/*` |
-| Textos, capas, mapa de cortes e preços de reserva | `src/data/catalog.json` |
-| Catálogo | `src/app/page.tsx` + `src/components/store/simple-catalog.tsx` |
-| Catálogo completo | `src/app/completo/page.tsx` + `src/components/store/*` |
-| Mapa dos cortes (SVG) | `src/lib/anatomy.ts` + `src/components/cut-diagram.tsx` |
+| Fotos de cada categoria, contatos e preços de reserva | `src/data/catalog.json` |
+| Catálogo | `src/app/page.tsx` + `src/components/catalog.tsx` |
+| Fotos das categorias (recortes do PDF) | `public/pdf/` |
 
 ## Desenvolvimento
 

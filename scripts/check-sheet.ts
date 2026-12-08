@@ -1,6 +1,6 @@
 // node --experimental-strip-types scripts/check-sheet.ts
 import assert from "node:assert";
-import { catalogFromRows, checkHeader, money, parseCsv, sheetBase } from "../src/lib/sheet.ts";
+import { catalogFromRows, checkHeader, money, parseCsv, sheetBase, slug } from "../src/lib/sheet.ts";
 
 assert.deepStrictEqual(parseCsv('a,"b, c","d ""e"""\r\n1,2,3\n'), [["a", "b, c", 'd "e"'], ["1", "2", "3"]]);
 assert.strictEqual(money("69,99"), 69.99);
@@ -27,7 +27,8 @@ const pub = "https://docs.google.com/spreadsheets/d/e/2PACX-abc/pub";
 for (const u of [pub, pub + "html", pub + "html?gid=0&single=true", pub + "?output=csv", " " + pub + "/ "]) assert.strictEqual(sheetBase(u), pub);
 assert.throws(() => checkHeader(parseCsv("<!DOCTYPE html><html>"), "categoria"));
 assert.doesNotThrow(() => checkHeader([["Categoria", "Produto"]], "categoria"));
-console.log("ok");
 // categoria renomeada no site mas com o nome antigo na planilha continua com as fotos
-const renamed = { ...base, categories: [{ id: "b", slug: "bovinos", name: "Carnes Bovinas", photos: ["/x.webp"], products: [] }] } as never;
+const renamed = { ...base, categories: [{ slug: "bovinos", name: "Carnes Bovinas", photos: ["/x.webp"], products: [] }] };
 assert.deepStrictEqual(catalogFromRows(renamed, [["Categoria"], ["Bovinos", "Picanha", "1", "", "kg", "Sim"]], []).categories[0].photos, ["/x.webp"]);
+assert.strictEqual(slug("Carnes Suínas  "), "carnes-suinas");
+console.log("ok");

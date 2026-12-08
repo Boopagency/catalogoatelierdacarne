@@ -1,30 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, Inika, La_Belle_Aurore } from "next/font/google";
+import { Montserrat, Poppins } from "next/font/google";
 import "./globals.css";
 
-// Big Shoulders: nasceu da sinalização de Chicago, a "Hog Butcher for the World".
-const shoulders = Big_Shoulders({
-  subsets: ["latin"],
-  variable: "--font-shoulders",
-  axes: ["opsz"],
-  display: "swap",
-});
-
-// Inika: serifa slab com cara de papel de açougue.
-const inika = Inika({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-inika",
-  display: "swap",
-});
-
-// Assinatura manuscrita, usada só em detalhes.
-const script = La_Belle_Aurore({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-script-hand",
-  display: "swap",
-});
+// As fontes do catálogo em PDF: Montserrat nos títulos, Poppins no resto.
+const montserrat = Montserrat({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-montserrat", display: "swap" });
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-poppins", display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://catalogoatelierdacarne.vercel.app";
 
@@ -50,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0e0d",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -58,10 +38,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${shoulders.variable} ${inika.variable} ${script.variable}`}>
-      <body className="grain min-h-dvh">
-        <div className="relative z-[1]">{children}</div>
-      </body>
+    <html lang="pt-BR" className={`${montserrat.variable} ${poppins.variable}`}>
+      <body className="min-h-dvh">{children}</body>
     </html>
   );
 }

@@ -3,9 +3,8 @@
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { SHEET_TAG } from "@/lib/catalog";
-import { slugify } from "@/lib/format";
 import { appendProduct, deleteProductRow, readTabs, writeCells } from "@/lib/google";
-import { money, no } from "@/lib/sheet";
+import { money, no, slug } from "@/lib/sheet";
 import { isLogged, logIn, logOut } from "./auth";
 
 export type State = { ok?: string; error?: string; at?: number } | null;
@@ -83,7 +82,7 @@ export async function salvar(_: State, fd: FormData): Promise<State> {
       const cat = txt(fd, "novo_cat");
       if (!cat) return { error: "Escolha a categoria do produto novo." };
       if (price === null) return { error: "Confira o preço do produto novo." };
-      if (prod.some((r) => slugify(r[1] ?? "") === slugify(nome))) return { error: `Já existe um produto chamado ${nome}.` };
+      if (prod.some((r) => slug(r[1] ?? "") === slug(nome))) return { error: `Já existe um produto chamado ${nome}.` };
       novo = [cat, nome, price, "", txt(fd, "novo_un") === "un" ? "un" : "kg", "Sim"];
     }
 
